@@ -45,14 +45,26 @@ export class AuthenticationService {
         ? `${this.basePath}/professional-profiles`
         : `${this.basePath}/patient-profiles`;
 
-    return this.http.post<SignUpResponse>(endpoint, signUpRequest, this.httpOptions).pipe(
-      tap((response: SignUpResponse) => {
-        localStorage.setItem('role', response.role);
-        localStorage.setItem('profileId', response.id.toString());
+    console.log('Registration endpoint:', endpoint);
+    console.log('Registration data:', signUpRequest);
+
+    return this.http.post<any>(endpoint, signUpRequest, this.httpOptions).pipe(
+      tap((response: any) => {
+        console.log('Registration response:', response);
+        
+        // Handle response - the profile endpoints return the profile with accountId
+        const accountId = response.accountId?.accountId || response.id;
+        const profileId = response.id;
+        
+        localStorage.setItem('role', role);
+        localStorage.setItem('profileId', profileId.toString());
+        localStorage.setItem('accountId', accountId.toString());
 
         // Dispatch to store
-        this.store.dispatch(setRole({ rolId: response.role }));
-        this.store.dispatch(setProfileId({ profileId: response.id }));
+        this.store.dispatch(setRole({ rolId: role }));
+        this.store.dispatch(setProfileId({ profileId: profileId }));
+        
+        console.log('Registration successful. Profile ID:', profileId);
       })
     );
   }

@@ -153,6 +153,20 @@ export class AppointmentListComponent implements OnInit {
     this.router.navigate([`/management/${this.professionalId || this.patientId}/appointment-list/${sessionId}/notes`]);
   }
 
+  navigateToNotes(session: any): void {
+    if (this.userRole === 'ROLE_PROFESSIONAL') {
+      this.router.navigate([`/patient-management/${this.patientId}/patient-appointment-list/${session.id}/notes`]);
+    }
+  }
+
+  navigateToTasks(session: any): void {
+    if (this.userRole === 'ROLE_PROFESSIONAL') {
+      this.router.navigate([`/patient-management/${this.patientId}/patient-appointment-list/${session.id}/task`]);
+    } else if (this.userRole === 'ROLE_PATIENT') {
+      this.router.navigate([`/patient/appointment-list/tasks/${session.id}`]);
+    }
+  }
+
   calculateEndTime(appointmentDate: string, sessionTime: number): string {
     const startTime = new Date(appointmentDate);
     const endTime = new Date(startTime.getTime() + sessionTime * 60 * 60 * 1000);

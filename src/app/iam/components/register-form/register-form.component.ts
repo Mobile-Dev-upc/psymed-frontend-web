@@ -74,16 +74,25 @@ export class RegisterFormComponent implements OnInit {
       return;
     }
 
-    const registerRequest = new SignUpRequest(
-      this.registerForm.value.firstName!,
-      this.registerForm.value.lastName!,
-      this.registerForm.value.street!,
-      this.registerForm.value.city!,
-      this.registerForm.value.country!,
-      this.registerForm.value.email!,
-      this.registerForm.value.username!,
-      this.registerForm.value.password!
-    );
+    // Create request object with all fields
+    const registerRequest: any = {
+      firstName: this.registerForm.value.firstName!,
+      lastName: this.registerForm.value.lastName!,
+      street: this.registerForm.value.street!,
+      city: this.registerForm.value.city!,
+      country: this.registerForm.value.country!,
+      email: this.registerForm.value.email!,
+      username: this.registerForm.value.username!,
+      password: this.registerForm.value.password!
+    };
+
+    // Add professionalId if registering as a patient (set to 1 as default for self-registration)
+    if (this.role === 'ROLE_PATIENT') {
+      registerRequest.professionalId = 1; // Default professional ID for self-registered patients
+    }
+
+    console.log('Submitting registration for role:', this.role);
+    console.log('Registration request:', registerRequest);
 
     // Pass the role to signUp
     this.authenticationService.signUp(registerRequest, this.role).subscribe({

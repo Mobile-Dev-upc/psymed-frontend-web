@@ -17,6 +17,19 @@
         </p>
         <p>{{ "pages.patient-management.actions.appointment.data.therapy" | translate }}</p>
       </div>
+      <div class="action-buttons" *ngIf="userRole === 'ROLE_PROFESSIONAL'">
+        <button mat-raised-button color="primary" (click)="navigateToNotes(session)">
+          {{ "pages.patient-management.actions.appointment.data.notes" | translate }}
+        </button>
+        <button mat-raised-button color="accent" (click)="navigateToTasks(session)">
+          {{ "pages.patient-management.actions.appointment.data.tasks" | translate }}
+        </button>
+      </div>
+      <div class="action-buttons" *ngIf="userRole === 'ROLE_PATIENT'">
+        <button mat-raised-button color="accent" (click)="navigateToTasks(session)">
+          {{ "pages.patient-management.actions.appointment.data.tasks" | translate }}
+        </button>
+      </div>
     </div>
   </div>
 </div>

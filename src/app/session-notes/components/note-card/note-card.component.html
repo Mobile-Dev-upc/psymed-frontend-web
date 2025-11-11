@@ -5,12 +5,13 @@
         <mat-card-title>{{ sessionNote.title }}</mat-card-title>
         <mat-card-content style="padding: 0" class="content">
           <p>{{"pages.appointments.note.data.description" | translate }}: {{ sessionNote.description }}</p>
-          <p>{{"pages.appointments.note.data.date" | translate }}: {{ sessionNote.date }}</p>
+          <p>{{"pages.appointments.note.data.date" | translate }}: {{ formatDate(sessionNote.date) }}</p>
         </mat-card-content>
       </div>
 
       <mat-card-actions style="padding: 0" >
-        <button mat-button color="warning" (click)="openDialog() ">{{"pages.appointments.note.data.button" | translate }}</button>
+        <button mat-button color="primary" (click)="onEdit()">Edit</button>
+        <button mat-button color="warning" (click)="openDialog()">Delete</button>
       </mat-card-actions>
     </div>
   </mat-card-header>

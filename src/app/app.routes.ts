@@ -25,6 +25,7 @@ import {EditProfileComponent} from "./profile/pages/edit-profile/edit-profile.co
 import {AccountProfileComponent} from "./profile/pages/account-profile/account-profile.component";
 import {PatientsAppointmentPageComponent} from "./appointment-and-administration/pages/patients-appointment-page/patients-appointment-page.component";
 import {PatientViewTaskComponent} from "./session-notes/pages/patient-view-task/patient-view-task.component";
+import {PatientTasksViewComponent} from "./session-notes/pages/patient-tasks-view/patient-tasks-view.component";
 import {authenticationGuard} from "./iam/services/authentication.guard";
 import {AuthenticationComponent} from "./iam/pages/authentication/authentication.component"
 import {SignUpPageComponent} from "./iam/pages/sign-up-page/sign-up-page.component";
@@ -52,6 +53,7 @@ export const routes: Routes = [
   { path: 'patient-management/:id/patient-appointment-list/:appointmentId/task'         , component: ProfessionalViewTaskComponent,canActivate:[authenticationGuard] },
   { path: 'patient/appointment-list'         , component: PatientsAppointmentPageComponent,canActivate:[authenticationGuard] },
   { path: 'patient/appointment-list/tasks/:appointmentId'         , component: PatientViewTaskComponent,canActivate:[authenticationGuard] },
+  { path: 'patient/tasks'         , component: PatientTasksViewComponent,canActivate:[authenticationGuard] },
   { path: ':id/appointment-list/:appointmentId/task'  , component: ProfessionalViewTaskComponent,canActivate:[authenticationGuard] },
   { path: ':id/appointment-list/:appointmentId/note'  , component: SessionNotesComponent,canActivate:[authenticationGuard] },
   { path: 'patient/profile/:id'                                            , component: AccountProfileComponent,canActivate:[authenticationGuard] },

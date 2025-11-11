@@ -2,5 +2,6 @@
   <app-note-card *ngFor="let sessionNote of sessionNotes"
                  [sessionNote]="sessionNote"
                  (deleteNoteRequested)="onDeleteNoteRequested($event)"
+                 (editNoteRequested)="onEditNoteRequested($event)"
   />
 </div>

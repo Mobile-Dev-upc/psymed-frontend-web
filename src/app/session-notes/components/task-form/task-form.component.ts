@@ -49,24 +49,22 @@ export class TaskFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.taskForm.valid) {
-      // Get the next available task ID before creating the task
-      this.taskService.getNextTaskId().subscribe(nextId => {
-        const formValues = this.taskForm.value;
-        const newTask = new Task({
-          id: nextId,
-          idPatient: this.id,
-          idSession: this.appointmentId,
-          title: formValues.title,
-          description: formValues.description,
-          status: 0,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
+      const token = localStorage.getItem('authToken') || '';
+      const taskData = {
+        title: this.taskForm.value.title,
+        description: this.taskForm.value.description
+      };
 
-        this.taskService.create(newTask).subscribe(response => {
+      this.taskService.createTask(this.appointmentId, taskData, token).subscribe({
+        next: (response) => {
           console.log('Task created successfully', response);
-          this.taskCreated.emit(newTask);
-        });
+          this.taskCreated.emit(response);
+          this.taskForm.reset();
+        },
+        error: (error) => {
+          console.error('Error creating task:', error);
+          alert('Error creating task');
+        }
       });
     }
   }

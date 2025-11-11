@@ -36,12 +36,16 @@ export class TaskListComponent implements OnInit {
     // Fetch session ID from route and load initial tasks
     const sessionId = Number(this.route.snapshot.paramMap.get('appointmentId'));
     this.sessionId = sessionId;
+    const token = localStorage.getItem('authToken') || '';
 
-    this.taskService.getTaskBySessionId(sessionId).subscribe((tasks: Task[]) => {
-      this.length = tasks.length;
-      this.tasks = tasks.slice(0, this.pageSize); // Load only the first page initially
-    }, (error) => {
-      console.error('Error fetching tasks:', error);
+    this.taskService.getTasksBySessionId(sessionId, token).subscribe({
+      next: (tasks: Task[]) => {
+        this.length = tasks.length;
+        this.tasks = tasks.slice(0, this.pageSize); // Load only the first page initially
+      },
+      error: (error: any) => {
+        console.error('Error fetching tasks:', error);
+      }
     });
   }
 
@@ -77,11 +81,15 @@ export class TaskListComponent implements OnInit {
   private paginate(pageIndex: number) {
     const startIndex = pageIndex * this.pageSize;
     const endIndex = startIndex + this.pageSize;
+    const token = localStorage.getItem('authToken') || '';
 
-    this.taskService.getTaskBySessionId(this.sessionId).subscribe((tasks: Task[]) => {
-      this.tasks = tasks.slice(startIndex, endIndex); // Only fetch tasks for the current page
-    }, (error) => {
-      console.error('Error fetching tasks:', error);
+    this.taskService.getTasksBySessionId(this.sessionId, token).subscribe({
+      next: (tasks: Task[]) => {
+        this.tasks = tasks.slice(startIndex, endIndex); // Only fetch tasks for the current page
+      },
+      error: (error: any) => {
+        console.error('Error fetching tasks:', error);
+      }
     });
   }
 }

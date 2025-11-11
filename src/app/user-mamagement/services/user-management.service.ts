@@ -54,4 +54,41 @@ export class UserManagementService extends BaseService<PatientProfile>{
     return this.http.get<PatientProfile>(`${this.resourcePath()}/${profileId}`, httpOptions)
       .pipe(retry(2), catchError(this.handleError));
   }
+
+  /**
+   * Updates a patient profile.
+   * @param profileId - The ID of the patient profile to update.
+   * @param patientProfile - The updated patient profile data.
+   * @param token - The authorization token.
+   * @returns Observable containing the updated patient profile.
+   */
+  public updatePatientProfile(profileId: number, patientProfile: Partial<PatientProfile>, token: string): Observable<PatientProfile> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+
+    return this.http.put<PatientProfile>(`${this.resourcePath()}/${profileId}`, JSON.stringify(patientProfile), httpOptions)
+      .pipe(retry(2), catchError(this.handleError));
+  }
+
+  /**
+   * Deletes a patient profile.
+   * @param profileId - The ID of the patient profile to delete.
+   * @param token - The authorization token.
+   * @returns Observable of the deletion result.
+   */
+  public deletePatientProfile(profileId: number, token: string): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+
+    return this.http.delete(`${this.resourcePath()}/${profileId}`, httpOptions)
+      .pipe(retry(2), catchError(this.handleError));
+  }
 }

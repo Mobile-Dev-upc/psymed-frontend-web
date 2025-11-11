@@ -3,6 +3,8 @@ import { BaseService } from "../../shared/services/base.service";
 import { Task } from "../model/task.entity";
 import {Observable, of, retry} from "rxjs";
 import { catchError, map } from "rxjs/operators";
+import { HttpHeaders } from "@angular/common/http";
+import { environment } from "../../../environments/environment.development";
 
 @Injectable({
   providedIn: 'root'
@@ -11,54 +13,181 @@ export class TaskService extends BaseService<Task> {
 
   constructor() {
     super();
-    this.resourceEndpoint = '/task';
+    this.resourceEndpoint = '/sessions';
   }
 
-  public getTasksByPatientId(idPatient: number): Observable<Task[]> {
-    return this.http.get<Task[]>(`${this.resourcePath()}?idPatient=${idPatient}`, this.httpOptions)
-      .pipe(retry(2), catchError(this.handleError));
-  }
-
-  public getTaskBySessionId(idSession: number): Observable<Task[]> {
-    console.log("Fetching tasks for session ID:", idSession); // Debugging
-    return this.http.get<Task[]>(`${this.resourcePath()}?idSession=${idSession}`, this.httpOptions)
-      .pipe(retry(2), catchError(this.handleError));
-  }
-
-  // New method to get the next available task ID
-  public getNextTaskId(): Observable<string> {
-    return this.http.get<Task[]>(this.resourcePath(), this.httpOptions).pipe(
-      map((tasks: Task[]) => {
-        const maxId = tasks.reduce((max, task) => Math.max(max, parseInt(String(task.id), 10)), 0);
-        return (maxId + 1).toString();
-      }),
-      catchError((error) => {
-        console.error('Error fetching tasks:', error);
-        return of("1"); // Start from 1 if an error occurs
+  /**
+   * Get all tasks for a patient across all sessions.
+   * @param patientId - The ID of the patient.
+   * @param token - The authorization token.
+   * @returns Observable containing an array of tasks.
+   */
+  public getTasksByPatientId(patientId: number, token: string): Observable<Task[]> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       })
-    );
+    };
+    
+    const url = `${environment.serverBasePath}/patients/${patientId}/tasks`;
+    return this.http.get<any[]>(url, httpOptions)
+      .pipe(
+        map(tasks => tasks.map(task => ({
+          id: task.taskId.toString(),
+          idPatient: task.idPatient,
+          idSession: task.idSession,
+          title: task.title,
+          description: task.description,
+          status: task.status,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }))),
+        retry(2),
+        catchError(this.handleError)
+      );
   }
 
-  public changeTaskStatusById(taskId: string): void {
-    this.getById(taskId).subscribe({
-      next: (task: Task) => {
-        if (!task) {
-          console.error(`Task with ID ${taskId} not found.`);
-          return;
-        }
-        task.status = task.status === 0 ? 1 : 0;
-        this.update(task.id, task).subscribe({
-          next: (updatedTask: Task) => {
-            console.log(`Task status updated successfully:`, updatedTask);
-          },
-          error: (error) => {
-            console.error(`Error updating task status:`, error);
-          }
-        });
-      },
-      error: (error) => {
-        console.error(`Error fetching task:`, error);
-      }
-    });
+  /**
+   * Get all tasks for a specific session.
+   * @param sessionId - The ID of the session.
+   * @param token - The authorization token.
+   * @returns Observable containing an array of tasks.
+   */
+  public getTasksBySessionId(sessionId: number, token: string): Observable<Task[]> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks`;
+    return this.http.get<any[]>(url, httpOptions)
+      .pipe(
+        map(tasks => tasks.map(task => ({
+          id: task.taskId.toString(),
+          idPatient: task.idPatient,
+          idSession: task.idSession,
+          title: task.title,
+          description: task.description,
+          status: task.status,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }))),
+        retry(2),
+        catchError(this.handleError)
+      );
+  }
+
+  /**
+   * Create a new task for a session.
+   * @param sessionId - The ID of the session.
+   * @param task - The task data.
+   * @param token - The authorization token.
+   * @returns Observable containing the created task.
+   */
+  public createTask(sessionId: number, task: { title: string, description: string }, token: string): Observable<Task> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks`;
+    return this.http.post<any>(url, JSON.stringify(task), httpOptions)
+      .pipe(
+        map(task => ({
+          id: task.taskId.toString(),
+          idPatient: task.idPatient,
+          idSession: task.idSession,
+          title: task.title,
+          description: task.description,
+          status: task.status,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })),
+        retry(2),
+        catchError(this.handleError)
+      );
+  }
+
+  /**
+   * Update an existing task.
+   * @param sessionId - The ID of the session.
+   * @param taskId - The ID of the task to update.
+   * @param task - The updated task data.
+   * @param token - The authorization token.
+   * @returns Observable containing the updated task.
+   */
+  public updateTask(sessionId: number, taskId: number, task: { title?: string, description?: string }, token: string): Observable<Task> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks/${taskId}`;
+    return this.http.put<any>(url, JSON.stringify(task), httpOptions)
+      .pipe(
+        map(task => ({
+          id: task.taskId.toString(),
+          idPatient: task.idPatient,
+          idSession: task.idSession,
+          title: task.title,
+          description: task.description,
+          status: task.status,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })),
+        retry(2),
+        catchError(this.handleError)
+      );
+  }
+
+  /**
+   * Delete a task.
+   * @param sessionId - The ID of the session.
+   * @param taskId - The ID of the task to delete.
+   * @param token - The authorization token.
+   * @returns Observable of the deletion result.
+   */
+  public deleteTask(sessionId: number, taskId: number, token: string): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks/${taskId}`;
+    return this.http.delete(url, httpOptions)
+      .pipe(retry(2), catchError(this.handleError));
+  }
+
+  /**
+   * Mark a task as complete.
+   * @param sessionId - The ID of the session.
+   * @param taskId - The ID of the task to mark as complete.
+   * @param token - The authorization token.
+   * @returns Observable of the completion result.
+   */
+  public markTaskComplete(sessionId: number, taskId: number, token: string): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }),
+      responseType: 'text' as 'json'  // Backend returns plain text, not JSON
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks/${taskId}/complete`;
+    return this.http.post(url, {}, httpOptions)
+      .pipe(
+        retry(2),
+        catchError(this.handleError)
+      );
   }
 }

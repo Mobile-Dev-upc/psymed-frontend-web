@@ -4,6 +4,7 @@ import { PatientProfile } from "../../../shared/model/patient-profile.entity";
 import { UserManagementService } from "../../services/user-management.service";
 import { MatDialog } from "@angular/material/dialog";
 import { PatientFormComponent } from "../../components/patient-form/patient-form.component";
+import { PatientEditDialogComponent } from "../../components/patient-edit-dialog/patient-edit-dialog.component";
 import { Router } from "@angular/router";
 import {PatientListComponent} from "../../components/patient-list/patient-list.component";
 import {AsyncPipe} from "@angular/common";
@@ -57,13 +58,47 @@ export class PatientManagementComponent implements OnInit {
     });
   }
 
+  // Open edit dialog
+  openEditDialog(patient: PatientProfile): void {
+    const dialogRef = this.dialog.open(PatientEditDialogComponent, {
+      data: { patient }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.loadPatients(); // Reload the list after successful edit
+      }
+    });
+  }
+
+  // Delete patient with confirmation
+  deletePatient(patient: PatientProfile): void {
+    if (confirm(`Are you sure you want to delete ${patient.fullName}'s profile?`)) {
+      const authToken = localStorage.getItem("authToken") || '';
+      
+      this.patientService.deletePatientProfile(patient.id, authToken).subscribe({
+        next: () => {
+          console.log('Patient deleted successfully');
+          this.loadPatients(); // Reload the list after deletion
+        },
+        error: (err) => {
+          console.error('Error deleting patient:', err);
+          alert('Error deleting patient profile');
+        }
+      });
+    }
+  }
+
   // Handle selected feature
   onFeatureSelected(feature: { patient: PatientProfile, feature: string }): void {
     const { patient, feature: featureName } = feature;
 
     switch (featureName) {
       case 'edit':
-        this.router.navigate([`/patient/profile/${patient.id}`]).then();
+        this.openEditDialog(patient);
+        break;
+      case 'delete':
+        this.deletePatient(patient);
         break;
       case 'medication':
         this.router.navigate([`/patient-management/${patient.id}/medication-management`]).then();

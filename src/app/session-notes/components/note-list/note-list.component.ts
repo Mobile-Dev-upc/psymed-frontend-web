@@ -16,9 +16,15 @@ import {NgForOf} from "@angular/common";
 export class NoteListComponent {
   @Input() sessionNotes!: Array<SessionNote>;
   @Output() deleteNoteRequested = new EventEmitter<SessionNote>();
+  @Output() editNoteRequested = new EventEmitter<SessionNote>();
 
   onDeleteNoteRequested(sessionNote: SessionNote) {
     this.deleteNoteRequested.emit(sessionNote);
     console.log('delete event emitted from the list');
+  }
+
+  onEditNoteRequested(sessionNote: SessionNote) {
+    this.editNoteRequested.emit(sessionNote);
+    console.log('edit event emitted from the list');
   }
 }

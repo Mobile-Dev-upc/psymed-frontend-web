@@ -9,6 +9,8 @@ import {BiologicalAnalytic} from "../../model/biological-analytic.entity";
 import {BiologicalAnalyticService} from "../../services/biological-analytic.service";
 import {MoodListComponent} from "../../../patientEntrys/components/mood-list/mood-list.component";
 import {BiologicalListComponent} from "../../../patientEntrys/components/biological-list/biological-list.component";
+import {MoodCalendarComponent} from "../../components/mood-calendar/mood-calendar.component";
+import {BiologicalWeeklyChartComponent} from "../../components/biological-weekly-chart/biological-weekly-chart.component";
 
 /**
  * AnalyticsDashboard Component
@@ -38,8 +40,9 @@ import {BiologicalListComponent} from "../../../patientEntrys/components/biologi
     PieFilterComponent,
     BarChartComponent,
     MoodListComponent,
-    BiologicalListComponent
-
+    BiologicalListComponent,
+    MoodCalendarComponent,
+    BiologicalWeeklyChartComponent
   ],
   templateUrl: './analytics-dashboard.component.html',
   styleUrl: './analytics-dashboard.component.css'
@@ -48,7 +51,7 @@ export class AnalyticsDashboardComponent implements OnInit{
   // #region Attributes
   protected moodAnalyticData!: MoodAnalytic;
   protected biologicalAnalyticData!: BiologicalAnalytic;
-  private patientId!: string;
+  public patientId!: string;
 
   constructor(private moodAnalyticService: MoodAnalyticService,
               private route: ActivatedRoute,

@@ -35,26 +35,25 @@ export class NoteFormComponent {
 
   constructor(private noteService: NoteService) {}
 
-  //#region Utility Methods
-  private constructSessionNoteObject(noteId: string): SessionNote {
-    console.log('ID data:', this.patientId, this.sessionId);
-    const title = this.noteForm.value.title?.toString() ?? '';
-    const description = this.noteForm.value.description?.toString() ?? '';
-    const actualDate = new Date().toISOString();
-    return new SessionNote(this.patientId, this.sessionId, title, description, actualDate, noteId);
-  }
-
-  //#endregion
   //#region Service Method
 
   createNote(): void {
-    // Get the next available note ID and create the note
-    this.noteService.getNextNoteId().subscribe((nextId: string) => {
-      const note = this.constructSessionNoteObject(nextId);
-      this.noteService.create(note).subscribe((createdNote: SessionNote) => {
+    const token = localStorage.getItem('authToken') || '';
+    const noteData = {
+      title: this.noteForm.value.title?.toString() ?? '',
+      description: this.noteForm.value.description?.toString() ?? ''
+    };
+
+    this.noteService.createNote(Number(this.sessionId), noteData, token).subscribe({
+      next: (createdNote: SessionNote) => {
         this.noteAdded.emit(createdNote);
         console.log('Note created successfully');
-      });
+        this.noteForm.reset();
+      },
+      error: (error) => {
+        console.error('Error creating note:', error);
+        alert('Error creating note. Each session can only have one note.');
+      }
     });
   }
 

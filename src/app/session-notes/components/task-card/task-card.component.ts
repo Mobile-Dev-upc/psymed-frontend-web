@@ -44,20 +44,56 @@ export class TaskCardComponent implements OnInit {
 
 
   deleteThisCard(taskId: string): void{
-    this.taskService.delete(taskId).subscribe(
-      () => {
-        console.log(`Task with id ${taskId} deleted successfully`);
-        this.taskDeleted.emit(taskId);
-      },
-      (error) => {
-        console.error('Error deleting task:', error);
+    if (confirm('Are you sure you want to delete this task?')) {
+      console.log('Delete Task - idSession:', this.task.idSession, 'taskId:', taskId);
+      
+      if (!this.task.idSession) {
+        console.error('idSession is undefined!', this.task);
+        alert('Error: Session ID is missing. Cannot delete task.');
+        return;
       }
-    );
-
+      
+      const token = localStorage.getItem('authToken') || '';
+      this.taskService.deleteTask(this.task.idSession, Number(taskId), token).subscribe({
+        next: () => {
+          console.log(`Task with id ${taskId} deleted successfully`);
+          this.taskDeleted.emit(taskId);
+        },
+        error: (error) => {
+          console.error('Error deleting task:', error);
+          alert('Error deleting task');
+        }
+      });
+    }
   }
 
   toggleStatus(): void {
-    this.taskService.changeTaskStatusById(this.task.id)
+    const token = localStorage.getItem('authToken') || '';
+    
+    console.log('Toggle Status - idSession:', this.task.idSession, 'taskId:', this.task.id);
+    
+    if (!this.task.idSession) {
+      console.error('idSession is undefined!', this.task);
+      alert('Error: Session ID is missing. Cannot update task status.');
+      return;
+    }
+    
+    if (this.task.status === 0) {
+      // Mark as complete
+      this.taskService.markTaskComplete(this.task.idSession, Number(this.task.id), token).subscribe({
+        next: () => {
+          this.task.status = 1;
+          console.log('Task marked as complete');
+        },
+        error: (error) => {
+          console.error('Error updating task status:', error);
+          alert('Error updating task status');
+        }
+      });
+    } else {
+      // Task is already complete - you might want to add logic to mark it incomplete if the backend supports it
+      console.log('Task is already complete');
+    }
   }
 
   ngOnInit() {

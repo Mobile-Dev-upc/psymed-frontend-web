@@ -5,6 +5,10 @@ import {ActivatedRoute} from "@angular/router";
 import {NoteService} from "../../services/note.service";
 import {NoteFormComponent} from "../../components/note-form/note-form.component";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {NgIf} from "@angular/common";
+import {MatDialog} from "@angular/material/dialog";
+import {FormBuilder} from "@angular/forms";
+import {NoteEditDialogComponent} from "../../components/note-edit-dialog/note-edit-dialog.component";
 
 @Component({
   selector: 'app-session-notes',
@@ -12,7 +16,8 @@ import {MatPaginator, PageEvent} from "@angular/material/paginator";
   imports: [
     NoteListComponent,
     NoteFormComponent,
-    MatPaginator
+    MatPaginator,
+    NgIf
   ],
   templateUrl: './session-notes.component.html',
   styleUrl: './session-notes.component.css'
@@ -21,6 +26,8 @@ export class SessionNotesComponent implements OnInit {
   //#region Attributes
   protected sessionNotes: Array<SessionNote> = [];
   protected tempSessionNotes: Array<SessionNote> = [];
+  protected existingNote: SessionNote | null = null;
+  protected hasNote: boolean = false;
 
   protected sessionId!: string;
   protected patientId!: string;
@@ -34,50 +41,79 @@ export class SessionNotesComponent implements OnInit {
   oldIndex = 0;
 
   constructor(private activatedRouter: ActivatedRoute,
-              private noteService: NoteService) {}
+              private noteService: NoteService,
+              private dialog: MatDialog,
+              private fb: FormBuilder) {}
   //#endregion
 
   //#region Service Methods
-  private getSessionNotes(): void{
+  private getSessionNote(): void{
     this.sessionId = this.activatedRouter.snapshot.paramMap.get('appointmentId')!;
     this.patientId = this.activatedRouter.snapshot.paramMap.get('id')!;
+    const token = localStorage.getItem('authToken') || '';
 
-    this.noteService.findSessionNotesBySessionId(this.sessionId).subscribe((response: any) => {
-
-      this.tempSessionNotes = response;
-      this.length = this.tempSessionNotes.length;
-      console.log("len: " + this.length)
-
-      for (let id = 0; id < this.pageSize; id++) {
-
-        if (this.tempSessionNotes[id] == null){
-          break
+    this.noteService.getNoteBySessionId(Number(this.sessionId), token).subscribe({
+      next: (note: SessionNote | null) => {
+        if (note) {
+          this.existingNote = note;
+          this.hasNote = true;
+          this.sessionNotes = [note];
+          this.length = 1;
+          console.log('Note found for session:', note);
+        } else {
+          this.hasNote = false;
+          this.sessionNotes = [];
+          this.length = 0;
+          console.log('No note found for this session');
         }
-
-        this.sessionNotes.push(this.tempSessionNotes[id]);
+      },
+      error: (error: any) => {
+        console.error('Error fetching note:', error);
+        this.hasNote = false;
       }
-
-      console.log(response);
-      console.log('session notes array', this.tempSessionNotes);
-    })
+    });
   }
 
   protected deleteSessionNoteById(sessionNote: SessionNote): void {
-    const noteId = sessionNote.id;
-    this.noteService.delete(noteId).subscribe(() => {
-      // Filter out the deleted note from the sessionNotes array
-      this.sessionNotes = this.sessionNotes.filter(note => note.id !== noteId);
-      this.length--; // Update the total length of notes
-
-      console.log('Note deleted and list updated');
-
-      // If the current page is now empty and not the first page, go to the previous page
-      if (this.sessionNotes.length === 0 && this.index > 0) {
-        this.index--; // Move to the previous page
-        this.paginate(this.index); // Fetch notes for the previous page
+    const token = localStorage.getItem('authToken') || '';
+    this.noteService.deleteNoteFromSession(Number(this.sessionId), token).subscribe({
+      next: () => {
+        // Clear the note from the UI
+        this.sessionNotes = [];
+        this.hasNote = false;
+        this.existingNote = null;
+        this.length = 0;
+        console.log('Note deleted and list updated');
+      },
+      error: (error) => {
+        console.error('Error deleting note:', error);
+        alert('Error deleting note');
       }
-    }, error => {
-      console.error('Error deleting note:', error);
+    });
+  }
+
+  protected editSessionNote(sessionNote: SessionNote): void {
+    const dialogRef = this.dialog.open(NoteEditDialogComponent, {
+      width: '500px',
+      data: { title: sessionNote.title, description: sessionNote.description, sessionId: this.sessionId }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        const token = localStorage.getItem('authToken') || '';
+        this.noteService.updateNote(Number(this.sessionId), result, token).subscribe({
+          next: (updatedNote) => {
+            // Update the note in the UI
+            this.existingNote = updatedNote;
+            this.sessionNotes = [updatedNote];
+            console.log('Note updated successfully');
+          },
+          error: (error) => {
+            console.error('Error updating note:', error);
+            alert('Error updating note');
+          }
+        });
+      }
     });
   }
 
@@ -85,7 +121,7 @@ export class SessionNotesComponent implements OnInit {
 
   //#region Lifecycle Hooks
   ngOnInit(): void {
-    this.getSessionNotes();
+    this.getSessionNote();
 
   }
   //#endregion
@@ -93,18 +129,11 @@ export class SessionNotesComponent implements OnInit {
   //#region Event Handlers
 
   protected onNoteAdded(note: SessionNote): void {
-    this.length++; // Increase the total length of notes
-
-    // Add the new note to the temporary list of all session notes
-    this.tempSessionNotes.push(note);
-
-    // If the current page has space for an additional note
-    if (this.sessionNotes.length < this.pageSize) {
-      this.sessionNotes.push(note); // Add the note to the visible session notes on the current page
-    } else {
-      // If the current page is full, do nothing; the new note will appear on the next page
-      console.log('Note added; it will appear on the next page due to pagination limits.');
-    }
+    this.existingNote = note;
+    this.hasNote = true;
+    this.sessionNotes = [note];
+    this.length = 1;
+    console.log('Note added successfully:', note);
   }
 
   //#endregion
@@ -117,31 +146,9 @@ export class SessionNotesComponent implements OnInit {
 
 
   private paginate(index : number) {
-
-    let actualIndex = (index * this.pageSize);
-    let maxValuePage = (index + 1) * this.pageSize;
-
-    console.log("actualindex " + actualIndex + " maxvaluepage" +  maxValuePage)
-    console.log("index: " + this.index)
-
-    this.noteService.findSessionNotesBySessionId(this.sessionId).subscribe((response) => {
-      console.log("La sesion de tarea es" + this.sessionId);
-
-      this.tempSessionNotes = response;
-
-      for (let id = actualIndex; id < maxValuePage; id++) {
-
-        if (this.tempSessionNotes[id] == null){
-          break;
-        }
-
-        this.sessionNotes.push(this.tempSessionNotes[id]);
-      }
-
-      console.log(response)
-    }, (error) => {
-      console.error('Error fetching tasks:', error);
-    });
+    // Since a session can only have one note, pagination is not needed
+    // This method is kept for compatibility but does nothing
+    console.log('Pagination not applicable for notes (max 1 note per session)');
   }
 
 }

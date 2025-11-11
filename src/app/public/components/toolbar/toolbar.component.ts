@@ -101,6 +101,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
             { path: '/biological-functions', name: 'biological-functions' },
             { path: `/patient/prescription/${accountId}`, name: 'prescription' },
             { path: `/patient/appointment-list`, name: 'appointments' },
+            { path: '/patient/tasks', name: 'Tasks' },
             { path: '/login', name: 'logout' }
           ];
         } else {

@@ -18,6 +18,7 @@ export class NoteCardComponent {
   //#region Properties
   @Input() sessionNote!: SessionNote;
   @Output() deleteNoteRequested = new EventEmitter<SessionNote>();
+  @Output() editNoteRequested = new EventEmitter<SessionNote>();
   constructor(private dialog: MatDialog) {}
   //#endregion
 
@@ -34,6 +35,18 @@ export class NoteCardComponent {
 
   }
 
+  formatDate(dateString: string): string {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
   //#endregion
 
   //#region Event Handlers
@@ -44,6 +57,11 @@ export class NoteCardComponent {
   protected onDelete() {
     this.deleteNoteRequested.emit(this.sessionNote)
     console.log('event emmitted by the card')
+  }
+
+  protected onEdit() {
+    this.editNoteRequested.emit(this.sessionNote);
+    console.log('edit event emitted by the card');
   }
   //#endregion
 }

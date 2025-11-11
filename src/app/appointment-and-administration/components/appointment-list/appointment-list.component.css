@@ -30,6 +30,19 @@
   padding: 15px;
   border-radius: 10px;
   color: white;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Action buttons styling */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-buttons button {
+  min-width: 100px;
 }
 
 /* Common styling for appointment, patient, and professional details */

@@ -54,14 +54,20 @@ export class TaskEditModalComponent implements OnInit {
 
   onSubmit(): void {
     if (this.taskForm.valid) {
-      const updatedTask = { ...this.data, ...this.taskForm.value };
-      this.taskService.update(updatedTask.id, updatedTask).subscribe({
+      const token = localStorage.getItem('authToken') || '';
+      const taskData = {
+        title: this.taskForm.value.title,
+        description: this.taskForm.value.description
+      };
+
+      this.taskService.updateTask(this.data.idSession, Number(this.data.id), taskData, token).subscribe({
         next: (response) => {
           console.log('Task updated:', response);
           this.dialogRef.close(response);
         },
         error: (error) => {
           console.error('Error updating task:', error);
+          alert('Error updating task');
         }
       });
     } else {
