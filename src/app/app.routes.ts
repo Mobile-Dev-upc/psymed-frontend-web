@@ -54,6 +54,7 @@ export const routes: Routes = [
   { path: 'patient/appointment-list'         , component: PatientsAppointmentPageComponent,canActivate:[authenticationGuard] },
   { path: 'patient/appointment-list/tasks/:appointmentId'         , component: PatientViewTaskComponent,canActivate:[authenticationGuard] },
   { path: 'patient/tasks'         , component: PatientTasksViewComponent,canActivate:[authenticationGuard] },
+  { path: 'patient/dashboard-analytics'         , component: AnalyticsDashboardComponent,canActivate:[authenticationGuard] },
   { path: ':id/appointment-list/:appointmentId/task'  , component: ProfessionalViewTaskComponent,canActivate:[authenticationGuard] },
   { path: ':id/appointment-list/:appointmentId/note'  , component: SessionNotesComponent,canActivate:[authenticationGuard] },
   { path: 'patient/profile/:id'                                            , component: AccountProfileComponent,canActivate:[authenticationGuard] },

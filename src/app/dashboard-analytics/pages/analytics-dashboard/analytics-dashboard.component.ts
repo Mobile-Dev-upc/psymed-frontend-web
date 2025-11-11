@@ -130,7 +130,23 @@ export class AnalyticsDashboardComponent implements OnInit{
    * It will call the getMoodAnalyticDataByDate and getBiologicalAnalyticDataByDate methods.
    */
   ngOnInit(): void {
-    this.patientId = this.route.snapshot.paramMap.get('id')!;
+    // Try to get patient ID from route parameter first
+    const routePatientId = this.route.snapshot.paramMap.get('id');
+    
+    if (routePatientId) {
+      // Professional viewing a specific patient's dashboard
+      this.patientId = routePatientId;
+    } else {
+      // Patient viewing their own dashboard
+      const profileId = localStorage.getItem('profileId');
+      if (profileId) {
+        this.patientId = profileId;
+      } else {
+        console.error('No patient ID available');
+        return;
+      }
+    }
+    
     this.getMoodAnalyticDataByDate('0', '0')
     this.getBiologicalAnalyticDataByDate('0', '0')
     console.log("Start")

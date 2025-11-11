@@ -21,6 +21,6 @@ export class BiologicalAnalyticService extends BaseService<BiologicalAnalytic> {
    */
   findByDateAndPatientId(month: string, year: string, patientId: string) {
     return this.http.get<BiologicalAnalytic[]>(`${this.resourcePath()}?idPatient=${patientId}&month=${month}&year=${year}`, this.httpOptions)
-      .pipe(map((response) => response.length ? response[0] : null))
+      .pipe(map((response) => (response && response.length) ? response[0] : null))
   }
 }

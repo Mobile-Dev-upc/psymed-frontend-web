@@ -99,6 +99,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
           this.options = [
             { path: '/mood-state', name: 'mood-state' },
             { path: '/biological-functions', name: 'biological-functions' },
+            { path: '/patient/dashboard-analytics', name: 'dashboard-analytics' },
             { path: `/patient/prescription/${accountId}`, name: 'prescription' },
             { path: `/patient/appointment-list`, name: 'appointments' },
             { path: '/patient/tasks', name: 'Tasks' },
