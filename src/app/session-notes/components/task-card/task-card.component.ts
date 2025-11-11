@@ -91,8 +91,17 @@ export class TaskCardComponent implements OnInit {
         }
       });
     } else {
-      // Task is already complete - you might want to add logic to mark it incomplete if the backend supports it
-      console.log('Task is already complete');
+      // Mark as incomplete
+      this.taskService.markTaskIncomplete(this.task.idSession, Number(this.task.id), token).subscribe({
+        next: () => {
+          this.task.status = 0;
+          console.log('Task marked as incomplete');
+        },
+        error: (error) => {
+          console.error('Error updating task status:', error);
+          alert('Error updating task status');
+        }
+      });
     }
   }
 

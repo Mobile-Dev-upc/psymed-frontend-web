@@ -81,6 +81,24 @@ export class PatientTasksViewComponent implements OnInit {
     });
   }
 
+  markAsIncomplete(task: Task): void {
+    if (task.status === 0) {
+      return; // Already incomplete
+    }
+
+    const token = localStorage.getItem('authToken') || '';
+    this.taskService.markTaskIncomplete(task.idSession, Number(task.id), token).subscribe({
+      next: () => {
+        task.status = 0;
+        this.loadTasks(); // Reload to update lists
+      },
+      error: (error) => {
+        console.error('Error marking task as incomplete:', error);
+        alert('Error marking task as incomplete');
+      }
+    });
+  }
+
   formatDate(date: Date): string {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',

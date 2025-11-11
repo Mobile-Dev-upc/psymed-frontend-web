@@ -190,4 +190,28 @@ export class TaskService extends BaseService<Task> {
         catchError(this.handleError)
       );
   }
+
+  /**
+   * Mark a task as incomplete.
+   * @param sessionId - The ID of the session.
+   * @param taskId - The ID of the task to mark as incomplete.
+   * @param token - The authorization token.
+   * @returns Observable of the result.
+   */
+  public markTaskIncomplete(sessionId: number, taskId: number, token: string): Observable<any> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }),
+      responseType: 'text' as 'json'  // Backend returns plain text, not JSON
+    };
+    
+    const url = `${environment.serverBasePath}/sessions/${sessionId}/tasks/${taskId}/incomplete`;
+    return this.http.post(url, {}, httpOptions)
+      .pipe(
+        retry(2),
+        catchError(this.handleError)
+      );
+  }
 }

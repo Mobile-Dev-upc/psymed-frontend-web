@@ -20,10 +20,9 @@
       <mat-card-actions>
         <button mat-raised-button 
                 [color]="task.status === 1 ? 'primary' : 'accent'" 
-                (click)="toggleStatus()"
-                [disabled]="task.status === 1">
+                (click)="toggleStatus()">
           <mat-icon>{{ task.status === 1 ? 'check_circle' : 'check_circle_outline' }}</mat-icon>
-          {{ task.status === 1 ? 'Completed' : 'Mark as Complete' }}
+          {{ task.status === 1 ? 'Mark as Incomplete' : 'Mark as Complete' }}
         </button>
       </mat-card-actions>
     </div>

@@ -79,6 +79,12 @@
             </span>
           </div>
         </mat-card-content>
+        <mat-card-actions>
+          <button mat-raised-button color="warn" (click)="markAsIncomplete(task)">
+            <mat-icon>undo</mat-icon>
+            Mark as Incomplete
+          </button>
+        </mat-card-actions>
       </mat-card>
     </div>
     <ng-template #noCompleted>

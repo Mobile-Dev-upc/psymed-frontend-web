@@ -9,7 +9,8 @@
     "prescription": "Prescripcion",
     "clinical-history": "Historia clinica",
     "profile": "Perfil",
-    "logout": "Salir"
+    "logout": "Salir",
+    "Tasks": "Tareas"
   },
   "pages": {
     "home": {
